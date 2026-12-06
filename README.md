@@ -1,5 +1,5 @@
 
-# ForestGuard AI is an AI-Powered Wildfire Risk Prediction and Ecosystem Intelligence System
+# ForestGuard AI : AI Powered Wildfire Risk Prediction and Ecosystem Intelligence System
 
 ## Overview
 
