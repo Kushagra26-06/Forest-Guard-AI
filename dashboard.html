@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ForestGuard AI - Environmental Intelligence Dashboard</title>
+    
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0e27;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, #1e3a5f 0%, #0a0e27 100%);
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .header p {
+            color: #88ccff;
+            font-size: 14px;
+        }
+
+        /* Metrics Row */
+        .metrics-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .metric-card {
+            background-color: #16213e;
+            border: 1px solid #1e3a5f;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .metric-card .label {
+            color: #88ccff;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .metric-card .value {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .metric-card .change {
+            color: #2ec4b6;
+            font-size: 12px;
+        }
+
+        /* Chart Containers */
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chart-container {
+            background-color: #16213e;
+            border: 1px solid #1e3a5f;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .chart-container h3 {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-container canvas {
+            max-height: 300px;
+        }
+
+        /* Gauge Cards */
+        .gauge-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .gauge-card {
+            background-color: #16213e;
+            border: 2px solid #1e3a5f;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .gauge-card .gauge-label {
+            color: #88ccff;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .gauge-card .gauge-value {
+            color: #ffffff;
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .gauge-card .gauge-sub {
+            color: #88ccff;
+            font-size: 12px;
+        }
+
+        .gauge-card.red .gauge-value { color: #e63946; }
+        .gauge-card.yellow .gauge-value { color: #ffd166; }
+        .gauge-card.green .gauge-value { color: #2ec4b6; }
+
+        /* Map Section */
+        .map-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .map-container {
+            background-color: #16213e;
+            border: 1px solid #1e3a5f;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .map-container h3 {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        #map {
+            height: 400px;
+            border-radius: 8px;
+        }
+
+        .map-legend {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+
+        .legend-text {
+            color: #ffffff;
+            font-size: 12px;
+        }
+
+        /* Side Charts */
+        .side-charts {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .side-chart {
+            background-color: #16213e;
+            border: 1px solid #1e3a5f;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .side-chart h3 {
+            color: #ffffff;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .side-chart canvas {
+            max-height: 200px;
+        }
+
+        /* Bottom Section */
+        .bottom-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        /* Info Boxes */
+        .info-box {
+            background-color: #16213e;
+            border-left: 4px solid #e63946;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .info-box.green {
+            border-left-color: #2ec4b6;
+        }
+
+        .info-box h4 {
+            color: #e63946;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-box.green h4 {
+            color: #2ec4b6;
+        }
+
+        .info-box p {
+            color: #ffffff;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Data Table */
+        .table-container {
+            background-color: #16213e;
+            border: 1px solid #1e3a5f;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .table-container h3 {
+            color: #ffffff;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th {
+            background-color: #1e3a5f;
+            color: #88ccff;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #1e3a5f;
+            color: #ffffff;
+        }
+
+        tr:hover {
+            background-color: #233a5c;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: #88ccff;
+            font-size: 12px;
+            padding: 20px;
+            border-top: 1px solid #1e3a5f;
+            margin-top: 25px;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            background-color: #16213e;
+            border: 1px solid #1e3a5f;
+            color: #88ccff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-tab:hover {
+            background-color: #1e3a5f;
+            color: #ffffff;
+        }
+
+        .nav-tab.active {
+            background-color: #e63946;
+            border-color: #e63946;
+            color: #ffffff;
+        }
+
+        .page-content {
+            display: none;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .metrics-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .gauge-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .map-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .metrics-row,
+            .chart-row,
+            .bottom-section {
+                grid-template-columns: 1fr;
+            }
+            .gauge-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌲 ForestGuard AI Dashboard</h1>
+            <p>Environmental Intelligence System - Amazon Rainforest</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="showPage('dashboard')">Dashboard</div>
+            <div class="nav-tab" onclick="showPage('risk-map')">Wildfire Risk Map</div>
+            <div class="nav-tab" onclick="showPage('vulnerability')">Ecosystem Vulnerability</div>
+            <div class="nav-tab" onclick="showPage('assessment')">Post-Fire Assessment</div>
+            <div class="nav-tab" onclick="showPage('recovery')">Recovery Monitoring</div>
+        </div>
+
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page-content active">
+            <!-- Metrics Row -->
+            <div class="metrics-row">
+                <div class="metric-card">
+                    <div class="label">Total Fire Count</div>
+                    <div class="value">7,800</div>
+                    <div class="change">Last 59 days</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Fire Risk (Avg)</div>
+                    <div class="value">67%</div>
+                    <div class="change">High</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Temperature (Avg)</div>
+                    <div class="value">28°C</div>
+                    <div class="change">+2°C</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Precipitation (Avg)</div>
+                    <div class="value">5.7mm</div>
+                    <div class="change">-15%</div>
+                </div>
+            </div>
+
+            <!-- Chart Row 1 -->
+            <div class="chart-row">
+                <div class="chart-container">
+                    <h3>🌡️ Temperature (Last 30 Days)</h3>
+                    <canvas id="tempChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>🔥 Most Active Days</h3>
+                    <canvas id="activeDaysChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Gauge Row -->
+            <div class="gauge-row">
+                <div class="gauge-card red">
+                    <div class="gauge-label">Active Fire Count</div>
+                    <div class="gauge-value">1.2K</div>
+                    <div class="gauge-sub">Current Month</div>
+                </div>
+                <div class="gauge-card red">
+                    <div class="gauge-label">Active Fire Count</div>
+                    <div class="gauge-value">7.8K</div>
+                    <div class="gauge-sub">Year-to-Date</div>
+                </div>
+                <div class="gauge-card yellow">
+                    <div class="gauge-label">Temperature</div>
+                    <div class="gauge-value">23°C</div>
+                    <div class="gauge-sub">Avg / Current Month</div>
+                </div>
+                <div class="gauge-card green">
+                    <div class="gauge-label">Precipitation</div>
+                    <div class="gauge-value">5.7</div>
+                    <div class="gauge-sub">Avg / Current Month</div>
+                </div>
+            </div>
+
+            <!-- Chart Row 2 -->
+            <div class="chart-row">
+                <div class="chart-container">
+                    <h3>📊 Fire Activity</h3>
+                    <canvas id="fireActivityChart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>📉 Forest Cover Loss</h3>
+                    <canvas id="forestLossChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Map Section -->
+            <div class="map-section">
+                <div class="map-container">
+                    <h3>🗺️ Fire Locations Map</h3>
+                    <div id="map"></div>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #e63946;"></div>
+                            <span class="legend-text">High Confidence</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #ffd166;"></div>
+                            <span class="legend-text">Medium Confidence</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #2ec4b6;"></div>
+                            <span class="legend-text">Low Confidence</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="side-charts">
+                    <div class="side-chart">
+                        <h3>🎯 Confidence</h3>
+                        <canvas id="confidenceChart"></canvas>
+                    </div>
+                    <div class="side-chart">
+                        <h3>🌳 Land Cover</h3>
+                        <canvas id="landCoverChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Section -->
+            <div class="bottom-section">
+                <div>
+                    <div class="chart-container">
+                        <h3>📋 Highest Activity (10km MGRS)</h3>
+                        <div class="table-container" style="padding: 0; border: none; background: transparent; box-shadow: none;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>MGRS Code</th>
+                                        <th>FRP (MW)</th>
+                                        <th>Land Cover</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>22MDS</td>
+                                        <td>87.5</td>
+                                        <td>Trees</td>
+                                    </tr>
+                                    <tr>
+                                        <td>22MDT</td>
+                                        <td>76.2</td>
+                                        <td>Crops</td>
+                                    </tr>
+                                    <tr>
+                                        <td>22MDU</td>
+                                        <td>68.9</td>
+                                        <td>Scrub/shrub</td>
+                                    </tr>
+                                    <tr>
+                                        <td>22MDV</td>
+                                        <td>62.4</td>
+                                        <td>Grass</td>
+                                    </tr>
+                                    <tr>
+                                        <td>22MEA</td>
+                                        <td>58.1</td>
+                                        <td>Trees</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <h4>⚠️ Critical Alert</h4>
+                        <p>Fires in the Amazon are often illegal and mostly human-induced, primarily for deforestation, land clearing, and agricultural expansion. The current spike in fire activity correlates with increased deforestation rates in the region.</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="table-container">
+                        <h3>📊 Detailed Fire Data</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>MGRS</th>
+                                    <th>FRP (MW)</th>
+                                    <th>Land Cover</th>
+                                    <th>Carbon Flux</th>
+                                    <th>Temp</th>
+                                    <th>Wind</th>
+                                    <th>Precip</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>22MDS</td>
+                                    <td>87.5</td>
+                                    <td>Trees</td>
+                                    <td>58.1</td>
+                                    <td>32.5</td>
+                                    <td>12.3</td>
+                                    <td>2.1</td>
+                                </tr>
+                                <tr>
+                                    <td>22MDT</td>
+                                    <td>76.2</td>
+                                    <td>Crops</td>
+                                    <td>45.3</td>
+                                    <td>30.8</td>
+                                    <td>14.7</td>
+                                    <td>3.5</td>
+                                </tr>
+                                <tr>
+                                    <td>22MDU</td>
+                                    <td>68.9</td>
+                                    <td>Scrub/shrub</td>
+                                    <td>52.7</td>
+                                    <td>29.4</td>
+                                    <td>11.2</td>
+                                    <td>1.8</td>
+                                </tr>
+                                <tr>
+                                    <td>22MDV</td>
+                                    <td>62.4</td>
+                                    <td>Grass</td>
+                                    <td>38.9</td>
+                                    <td>31.2</td>
+                                    <td>13.5</td>
+                                    <td>4.2</td>
+                                </tr>
+                                <tr>
+                                    <td>22MEA</td>
+                                    <td>58.1</td>
+                                    <td>Trees</td>
+                                    <td>61.4</td>
+                                    <td>33.1</td>
+                                    <td>15.8</td>
+                                    <td>0.9</td>
+                                </tr>
+                                <tr>
+                                    <td>22MEB</td>
+                                    <td>54.7</td>
+                                    <td>Crops</td>
+                                    <td>42.6</td>
+                                    <td>28.9</td>
+                                    <td>10.4</td>
+                                    <td>5.7</td>
+                                </tr>
+                                <tr>
+                                    <td>22MEC</td>
+                                    <td>49.3</td>
+                                    <td>Scrub/shrub</td>
+                                    <td>35.8</td>
+                                    <td>30.5</td>
+                                    <td>12.9</td>
+                                    <td>3.1</td>
+                                </tr>
+                                <tr>
+                                    <td>22MED</td>
+                                    <td>45.8</td>
+                                    <td>Grass</td>
+                                    <td>29.4</td>
+                                    <td>32.0</td>
+                                    <td>14.2</td>
+                                    <td>2.4</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="info-box green">
+                        <h4>🌿 Natural Context</h4>
+                        <p>There are some rare natural forest fires in the Amazon, typically occurring during extreme drought conditions. However, the majority of current fires are anthropogenic in origin and preventable with proper enforcement.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wildfire Risk Map Page -->
+        <div id="risk-map" class="page-content">
+            <!-- Controls -->
+            <div class="chart-container" style="margin-bottom: 20px;">
+                <h3>🔥 Wildfire Risk Map</h3>
+                <p style="color: #88ccff; margin-bottom: 15px;">Interactive map showing regions with low, medium, and high wildfire susceptibility.</p>
+                
+                <div id="riskMap" style="height: 500px; border-radius: 8px;"></div>
+                
+                <div class="map-legend" style="margin-top: 15px;">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #e63946;"></div>
+                        <span class="legend-text">High Risk (67-100%)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #ffd166;"></div>
+                        <span class="legend-text">Medium Risk (34-66%)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: #2ec4b6;"></div>
+                        <span class="legend-text">Low Risk (0-33%)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics Panel -->
+            <div class="chart-row">
+                <div class="chart-container">
+                    <h3>📊 Region Statistics</h3>
+                    <div id="statsPanel" style="padding: 15px;">
+                        <div style="margin-bottom: 15px;">
+                            <strong style="color: #88ccff;">Selected Region:</strong>
+                            <span id="selectedRegion" style="color: #ffffff;">Amazon Basin</span>
+                        </div>
+                        
+                        <div class="metrics-row" style="grid-template-columns: repeat(2, 1fr); margin-bottom: 0;">
+                            <div class="metric-card">
+                                <div class="label">Current Risk Level</div>
+                                <div class="value" id="currentRisk" style="color: #e63946;">HIGH</div>
+                                <div class="change" id="riskScore">78%</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="label">Risk Trend</div>
+                                <div class="value" style="color: #e63946;">↑</div>
+                                <div class="change">Increasing</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="label">Temperature</div>
+                                <div class="value" style="color: #ffd166;">32°C</div>
+                                <div class="change">+15% above normal</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="label">Precipitation</div>
+                                <div class="value" style="color: #2ec4b6;">5.2mm</div>
+                                <div class="change">-30% below normal</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px; padding: 15px; background-color: #1e3a5f; border-radius: 8px;">
+                            <h4 style="color: #88ccff; margin-bottom: 10px;">🎯 Main Contributing Factors</h4>
+                            <ul style="color: #ffffff; font-size: 13px; line-height: 1.8;">
+                                <li>Temperature anomaly: +15% above seasonal average</li>
+                                <li>Precipitation deficit: -30% below normal levels</li>
+                                <li>Vegetation stress: 65% of area showing degradation</li>
+                                <li>Wind conditions: Moderate (12-15 km/h)</li>
+                                <li>Soil moisture: Critically low (45% deficit)</li>
+                            </ul>
+                        </div>
+                        
+                        <div style="margin-top: 15px; padding: 15px; background-color: #1e3a5f; border-radius: 8px;">
+                            <h4 style="color: #88ccff; margin-bottom: 10px;">🔮 7-Day Risk Forecast</h4>
+                            <div style="color: #ffffff; font-size: 14px;">
+                                <strong>Predicted Risk:</strong> <span style="color: #e63946;">HIGH</span> (82% probability)
+                            </div>
+                            <div style="color: #ffffff; font-size: 13px; margin-top: 5px;">
+                                Expected conditions to remain critical. Probability of fire ignition in next 72 hours: 87%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>🌡️ Weather Conditions</h3>
+                    <canvas id="weatherChart" style="max-height: 250px;"></canvas>
+                    
+                    <div style="margin-top: 20px;">
+                        <h4 style="color: #88ccff; margin-bottom: 10px;">📋 Detailed Weather Data</h4>
+                        <table style="width: 100%; font-size: 12px;">
+                            <thead>
+                                <tr>
+                                    <th>Location</th>
+                                    <th>Temp</th>
+                                    <th>Humidity</th>
+                                    <th>Wind</th>
+                                    <th>Precip</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>North Region</td>
+                                    <td>31°C</td>
+                                    <td>65%</td>
+                                    <td>12 km/h</td>
+                                    <td>3.2mm</td>
+                                </tr>
+                                <tr>
+                                    <td>Central Region</td>
+                                    <td>33°C</td>
+                                    <td>58%</td>
+                                    <td>14 km/h</td>
+                                    <td>2.1mm</td>
+                                </tr>
+                                <tr>
+                                    <td>South Region</td>
+                                    <td>30°C</td>
+                                    <td>62%</td>
+                                    <td>11 km/h</td>
+                                    <td>4.5mm</td>
+                                </tr>
+                                <tr>
+                                    <td>East Region</td>
+                                    <td>32°C</td>
+                                    <td>60%</td>
+                                    <td>13 km/h</td>
+                                    <td>2.8mm</td>
+                                </tr>
+                                <tr>
+                                    <td>West Region</td>
+                                    <td>29°C</td>
+                                    <td>68%</td>
+                                    <td>10 km/h</td>
+                                    <td>5.1mm</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Click-to-Inspect Info -->
+            <div class="info-box" style="margin-top: 20px;">
+                <h4 style="margin-top: 0; color: #2ec4b6;">💡 How to Use</h4>
+                <p style="color: #ffffff; margin: 0;">
+                    <strong>Click on any risk zone</strong> on the map to see detailed information about that specific area. 
+                    All risk zones (High, Medium, Low) are displayed directly on the map.
+                    The statistics panel updates automatically based on the selected region.
+                </p>
+            </div>
+        </div>
+
+        <!-- Ecosystem Vulnerability Page -->
+        <div id="vulnerability" class="page-content">
+            <div class="metrics-row">
+                <div class="metric-card">
+                    <div class="label">Vegetation Health</div>
+                    <div class="value">72%</div>
+                    <div class="change" style="color: #e63946;">-3%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Forest Cover</div>
+                    <div class="value">68%</div>
+                    <div class="change" style="color: #e63946;">-5%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Moisture Level</div>
+                    <div class="value">45%</div>
+                    <div class="change" style="color: #e63946;">-12%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Deforestation Rate</div>
+                    <div class="value">85%</div>
+                    <div class="change" style="color: #e63946;">+15%</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>📊 Vulnerability Factors</h3>
+                <canvas id="vulnerabilityChart" style="max-height: 400px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Post-Fire Assessment Page -->
+        <div id="assessment" class="page-content">
+            <div class="metrics-row">
+                <div class="metric-card">
+                    <div class="label">Affected Area</div>
+                    <div class="value">1.2M ha</div>
+                    <div class="change">+15%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Vegetation Loss</div>
+                    <div class="value">340K ha</div>
+                    <div class="change">+8%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Burn Severity</div>
+                    <div class="value" style="color: #e63946;">High</div>
+                    <div class="change">Critical</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Carbon Emissions</div>
+                    <div class="value">45.2 Mt</div>
+                    <div class="change">+22%</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>🔥 Burn Severity Distribution</h3>
+                <canvas id="severityChart" style="max-height: 400px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Recovery Monitoring Page -->
+        <div id="recovery" class="page-content">
+            <div class="metrics-row">
+                <div class="metric-card">
+                    <div class="label">Recovery Rate</div>
+                    <div class="value">68%</div>
+                    <div class="change">+8%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Est. Recovery Time</div>
+                    <div class="value">18 mo</div>
+                    <div class="change">-2 mo</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Resilience Score</div>
+                    <div class="value">7.2/10</div>
+                    <div class="change">+0.3</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Vegetation Index</div>
+                    <div class="value">0.68</div>
+                    <div class="change">+0.05</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>🌱 Vegetation Recovery Trend</h3>
+                <canvas id="recoveryChart" style="max-height: 400px;"></canvas>
+            </div>
+            
+            <div class="info-box green">
+                <h4>📊 Resilience Analysis</h4>
+                <p>Based on current recovery patterns, the forest shows moderate resilience. Expected full recovery within 18-24 months assuming no additional disturbances. Continuous monitoring recommended.</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            © 2024 ForestGuard AI. All rights reserved. | Powered by AI & Satellite Imagery
+        </div>
+    </div>
+
+    <script>
+        // Page Navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(pageId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Initialize maps when their pages are shown
+            if (pageId === 'risk-map') {
+                setTimeout(initRiskMap, 100);
+            }
+        }
+
+        // Chart.js default configuration
+        Chart.defaults.color = '#ffffff';
+        Chart.defaults.borderColor = '#1e3a5f';
+
+        // Temperature Chart
+        const tempCtx = document.getElementById('tempChart').getContext('2d');
+        const tempData = {
+            labels: Array.from({length: 30}, (_, i) => `Day ${i+1}`),
+            datasets: [{
+                label: 'Temperature (°C)',
+                data: Array.from({length: 30}, () => 25 + Math.random() * 8),
+                borderColor: '#e63946',
+                backgroundColor: 'rgba(230, 57, 70, 0.2)',
+                fill: true,
+                tension: 0.4
+            }]
+        };
+        new Chart(tempCtx, {
+            type: 'line',
+            data: tempData,
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: false, grid: { color: '#1e3a5f' } },
+                    x: { grid: { color: '#1e3a5f' } }
+                }
+            }
+        });
+
+        // Active Days Chart
+        const activeDaysCtx = document.getElementById('activeDaysChart').getContext('2d');
+        new Chart(activeDaysCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Aug 15', 'Aug 22', 'Sep 5', 'Sep 12', 'Sep 19', 'Oct 3', 'Oct 10'],
+                datasets: [{
+                    label: 'Fire Count',
+                    data: [87, 92, 78, 85, 95, 88, 82],
+                    backgroundColor: '#e63946',
+                    borderColor: '#ff6b6b',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#1e3a5f' } },
+                    x: { grid: { color: '#1e3a5f' } }
+                }
+            }
+        });
+
+        // Fire Activity Chart
+        const fireActivityCtx = document.getElementById('fireActivityChart').getContext('2d');
+        new Chart(fireActivityCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 59}, (_, i) => `Day ${i+1}`),
+                datasets: [{
+                    label: 'Fire Count',
+                    data: Array.from({length: 59}, () => 40 + Math.random() * 30),
+                    borderColor: '#2ec4b6',
+                    backgroundColor: 'rgba(46, 196, 182, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#1e3a5f' } },
+                    x: { grid: { color: '#1e3a5f' } }
+                }
+            }
+        });
+
+        // Forest Loss Chart
+        const forestLossCtx = document.getElementById('forestLossChart').getContext('2d');
+        new Chart(forestLossCtx, {
+            type: 'bar',
+            data: {
+                labels: ['2018', '2019', '2020', '2021', '2022', '2023'],
+                datasets: [{
+                    label: 'Forest Cover Loss (ha)',
+                    data: [1200, 1450, 1600, 1800, 1950, 2100],
+                    backgroundColor: '#e63946',
+                    borderColor: '#ff6b6b',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#1e3a5f' } },
+                    x: { grid: { color: '#1e3a5f' } }
+                }
+            }
+        });
+
+        // Confidence Chart
+        const confidenceCtx = document.getElementById('confidenceChart').getContext('2d');
+        new Chart(confidenceCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['High', 'Medium', 'Low'],
+                datasets: [{
+                    data: [5200, 1800, 800],
+                    backgroundColor: ['#e63946', '#ffd166', '#2ec4b6'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#ffffff', padding: 10 }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+
+        // Land Cover Chart
+        const landCoverCtx = document.getElementById('landCoverChart').getContext('2d');
+        new Chart(landCoverCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Trees', 'Crops', 'Scrub/shrub', 'Grass', 'Water'],
+                datasets: [{
+                    data: [45, 28, 15, 9, 3],
+                    backgroundColor: ['#2ec4b6', '#ffd166', '#e63946', '#ff6b6b', '#4cc9f0'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#ffffff', padding: 8, font: { size: 10 } }
+                    }
+                }
+            }
+        });
+
+        // Initialize Main Map
+        const map = L.map('map', {
+            minZoom: 3,
+            maxZoom: 12
+        }).setView([-3.4653, -62.2159], 5);
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles © Esri',
+            minZoom: 3,
+            maxZoom: 12
+        }).addTo(map);
+
+        // Add fire markers
+        for (let i = 0; i < 50; i++) {
+            const lat = -3.4653 + (Math.random() - 0.5) * 10;
+            const lon = -62.2159 + (Math.random() - 0.5) * 20;
+            const intensity = 10 + Math.random() * 90;
+            let color = '#2ec4b6';
+            if (intensity > 70) color = '#e63946';
+            else if (intensity > 40) color = '#ffd166';
+            
+            L.circleMarker([lat, lon], {
+                radius: intensity / 5,
+                color: color,
+                fillColor: color,
+                fillOpacity: 0.7
+            }).addTo(map).bindPopup(`Fire Intensity: ${intensity.toFixed(1)} MW`);
+        }
+
+        // Risk Map
+        let riskMapInstance = null;
+
+        // Update Statistics Panel
+        function updateStatsPanel(regionName, riskLevel, riskScore, temp, precip) {
+            document.getElementById('selectedRegion').textContent = regionName;
+            document.getElementById('currentRisk').textContent = riskLevel;
+            document.getElementById('currentRisk').style.color = riskLevel === 'HIGH' ? '#e63946' : riskLevel === 'MEDIUM' ? '#ffd166' : '#2ec4b6';
+            document.getElementById('riskScore').textContent = riskScore + '%';
+        }
+
+        // Risk Map
+        function initRiskMap() {
+            if (window.riskMapInitialized) return;
+
+            riskMapInstance = L.map('riskMap', {
+                minZoom: 3,
+                maxZoom: 12
+            }).setView([-3.4653, -62.2159], 4);
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles © Esri',
+                minZoom: 3,
+                maxZoom: 12
+            }).addTo(riskMapInstance);
+
+            // Add risk zones with click-to-inspect
+            const riskZones = [
+                {
+                    center: [-3.5, -62.5],
+                    radius: 300000,
+                    risk: 'High',
+                    color: '#e63946',
+                    region: 'Northern Amazon',
+                    riskScore: 78,
+                    temp: 32,
+                    precip: 5.2
+                },
+                {
+                    center: [-5.5, -60.5],
+                    radius: 280000,
+                    risk: 'Medium',
+                    color: '#ffd166',
+                    region: 'Central Amazon',
+                    riskScore: 55,
+                    temp: 30,
+                    precip: 7.8
+                },
+                {
+                    center: [-1.5, -67.5],
+                    radius: 250000,
+                    risk: 'Low',
+                    color: '#2ec4b6',
+                    region: 'Western Amazon',
+                    riskScore: 28,
+                    temp: 28,
+                    precip: 12.5
+                }
+            ];
+
+            riskZones.forEach(zone => {
+                const circle = L.circle(zone.center, {
+                    color: zone.color,
+                    fillColor: zone.color,
+                    fillOpacity: 0.4,
+                    radius: zone.radius,
+                    weight: 3
+                });
+
+                // Click-to-inspect
+                circle.on('click', function() {
+                    updateStatsPanel(zone.region, zone.risk.toUpperCase(), zone.riskScore, zone.temp, zone.precip);
+
+                    // Show detailed popup
+                    const popupContent = `
+                        <div style="color: #000; min-width: 200px;">
+                            <h4 style="margin: 0 0 10px 0; color: ${zone.color};">${zone.region}</h4>
+                            <p style="margin: 5px 0;"><strong>Risk Level:</strong> ${zone.risk} (${zone.riskScore}%)</p>
+                            <p style="margin: 5px 0;"><strong>Temperature:</strong> ${zone.temp}°C</p>
+                            <p style="margin: 5px 0;"><strong>Precipitation:</strong> ${zone.precip}mm</p>
+                            <p style="margin: 5px 0;"><strong>Vegetation Health:</strong> ${zone.risk === 'High' ? '65% degraded' : zone.risk === 'Medium' ? '45% degraded' : '25% degraded'}</p>
+                            <p style="margin: 5px 0;"><strong>Fire Probability:</strong> ${zone.riskScore > 66 ? '87% (72hr)' : zone.riskScore > 33 ? '54% (72hr)' : '12% (72hr)'}</p>
+                        </div>
+                    `;
+                    circle.bindPopup(popupContent).openPopup();
+                });
+
+                circle.addTo(riskMapInstance);
+            });
+
+            window.riskMapInitialized = true;
+        }
+
+        // Weather Chart (only initialize if element exists)
+        const weatherCtx = document.getElementById('weatherChart');
+        if (weatherCtx) {
+            new Chart(weatherCtx.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Temperature (°C)',
+                        data: [31, 32, 33, 32, 30, 29, 31],
+                        borderColor: '#ffd166',
+                        backgroundColor: 'rgba(255, 209, 102, 0.2)',
+                        fill: true,
+                        tension: 0.4,
+                        yAxisID: 'y'
+                    }, {
+                        label: 'Precipitation (mm)',
+                        data: [3.2, 2.1, 1.8, 4.5, 5.2, 6.1, 4.8],
+                        borderColor: '#2ec4b6',
+                        backgroundColor: 'rgba(46, 196, 182, 0.2)',
+                        fill: true,
+                        tension: 0.4,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#ffffff' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            grid: { color: '#1e3a5f' },
+                            title: { display: true, text: 'Temperature (°C)', color: '#88ccff' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            title: { display: true, text: 'Precipitation (mm)', color: '#88ccff' }
+                        },
+                        x: {
+                            grid: { color: '#1e3a5f' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Vulnerability Chart
+        const vulnerabilityCtx = document.getElementById('vulnerabilityChart').getContext('2d');
+        new Chart(vulnerabilityCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Vegetation Health', 'Forest Cover', 'Moisture', 'Deforestation', 'Human Activity'],
+                datasets: [{
+                    label: 'Current Status',
+                    data: [72, 68, 45, 85, 78],
+                    backgroundColor: 'rgba(230, 57, 70, 0.2)',
+                    borderColor: '#e63946',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: '#1e3a5f' },
+                        angleLines: { color: '#1e3a5f' },
+                        pointLabels: { color: '#ffffff' }
+                    }
+                }
+            }
+        });
+
+        // Severity Chart
+        const severityCtx = document.getElementById('severityChart').getContext('2d');
+        new Chart(severityCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Low', 'Moderate', 'High', 'Critical'],
+                datasets: [{
+                    label: 'Area (ha)',
+                    data: [450000, 520000, 180000, 50000],
+                    backgroundColor: ['#2ec4b6', '#ffd166', '#e63946', '#ff0000']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: '#1e3a5f' } },
+                    x: { grid: { color: '#1e3a5f' } }
+                }
+            }
+        });
+
+        // Recovery Chart
+        const recoveryCtx = document.getElementById('recoveryChart').getContext('2d');
+        const recoveryLabels = [];
+        const recoveryData = [];
+        for (let i = 0; i < 48; i++) {
+            const date = new Date(2021, 0, 1);
+            date.setMonth(date.getMonth() + i);
+            recoveryLabels.push(date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' }));
+            recoveryData.push(0.3 + 0.4 * (1 - Math.exp(-i/24)) + (Math.random() - 0.5) * 0.05);
+        }
+        
+        new Chart(recoveryCtx, {
+            type: 'line',
+            data: {
+                labels: recoveryLabels,
+                datasets: [{
+                    label: 'NDVI Index',
+                    data: recoveryData,
+                    borderColor: '#2ec4b6',
+                    backgroundColor: 'rgba(46, 196, 182, 0.2)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        max: 1,
+                        grid: { color: '#1e3a5f' },
+                        title: { display: true, text: 'NDVI Index', color: '#88ccff' }
+                    },
+                    x: { grid: { color: '#1e3a5f' } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
