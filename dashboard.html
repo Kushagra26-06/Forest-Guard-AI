@@ -33,22 +33,28 @@
 
         /* Header */
         .header {
-            background: linear-gradient(90deg, #1e3a5f 0%, #0a0e27 100%);
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200");
+            background-size: cover;
+            background-position: center;
             padding: 25px 30px;
             border-radius: 12px;
             margin-bottom: 25px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
         }
 
         .header h1 {
             font-size: 32px;
             margin-bottom: 8px;
             color: #ffffff;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.8), 0 0 20px rgba(0,0,0,0.6);
+            font-weight: bold;
         }
 
         .header p {
-            color: #88ccff;
+            color: #ffffff;
             font-size: 14px;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
         }
 
         /* Metrics Row */
@@ -388,7 +394,7 @@
         <!-- Header -->
         <div class="header">
             <h1>🌲 ForestGuard AI Dashboard</h1>
-            <p>Environmental Intelligence System - Amazon Rainforest</p>
+            <p>Environmental Intelligence System</p>
         </div>
 
         <!-- Navigation -->
@@ -398,6 +404,7 @@
             <div class="nav-tab" onclick="showPage('vulnerability')">Ecosystem Vulnerability</div>
             <div class="nav-tab" onclick="showPage('assessment')">Post-Fire Assessment</div>
             <div class="nav-tab" onclick="showPage('recovery')">Recovery Monitoring</div>
+            <div class="nav-tab" onclick="showPage('prediction')">AI Fire Risk Predictor</div>
         </div>
 
         <!-- Dashboard Page -->
@@ -905,6 +912,99 @@
             </div>
         </div>
 
+        <!-- AI Fire Risk Predictor Page -->
+        <div id="prediction" class="page-content">
+            <div style='background: linear-gradient(90deg, #b71c1c 0%, #8d2a2a 50%, #6d1a1a 100%); padding: 20px; border-radius: 10px; margin-bottom: 25px;'>
+                <p style='margin: 0; color: #ffffff; font-size: 16px;'>Enter current environmental conditions to predict fire risk for your region.</p>
+            </div>
+
+            <div class="chart-row">
+                <div class="chart-container">
+                    <h3>🌡️ Weather Conditions</h3>
+                    <div style="margin-bottom: 15px;">
+                        <label style="color: #88ccff; display: block; margin-bottom: 5px;">Temperature (°C)</label>
+                        <input type="number" id="temperature" min="0" max="50" value="28" style="width: 100%; padding: 8px; background-color: #16213e; color: #ffffff; border: 1px solid #1e3a5f; border-radius: 5px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="color: #88ccff; display: block; margin-bottom: 5px;">Humidity (%)</label>
+                        <input type="number" id="humidity" min="0" max="100" value="45" style="width: 100%; padding: 8px; background-color: #16213e; color: #ffffff; border: 1px solid #1e3a5f; border-radius: 5px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="color: #88ccff; display: block; margin-bottom: 5px;">Wind Speed (km/h)</label>
+                        <input type="number" id="windSpeed" min="0" max="100" value="15" style="width: 100%; padding: 8px; background-color: #16213e; color: #ffffff; border: 1px solid #1e3a5f; border-radius: 5px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="color: #88ccff; display: block; margin-bottom: 5px;">Precipitation (mm)</label>
+                        <input type="number" id="precipitation" min="0" max="100" value="5" style="width: 100%; padding: 8px; background-color: #16213e; color: #ffffff; border: 1px solid #1e3a5f; border-radius: 5px;">
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>🌿 Environmental Factors</h3>
+                    <div style="margin-bottom: 15px;">
+                        <label style="color: #88ccff; display: block; margin-bottom: 5px;">Vegetation Index (NDVI)</label>
+                        <input type="number" id="vegetation" min="0" max="1" step="0.01" value="0.65" style="width: 100%; padding: 8px; background-color: #16213e; color: #ffffff; border: 1px solid #1e3a5f; border-radius: 5px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="color: #88ccff; display: block; margin-bottom: 5px;">Forest Cover (%)</label>
+                        <input type="number" id="forestCover" min="0" max="100" value="70" style="width: 100%; padding: 8px; background-color: #16213e; color: #ffffff; border: 1px solid #1e3a5f; border-radius: 5px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="color: #88ccff; display: block; margin-bottom: 5px;">Days Since Last Rain</label>
+                        <input type="number" id="daysSinceRain" min="0" max="60" value="10" style="width: 100%; padding: 8px; background-color: #16213e; color: #ffffff; border: 1px solid #1e3a5f; border-radius: 5px;">
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <label style="color: #88ccff; display: block; margin-bottom: 5px;">Season</label>
+                        <select id="season" style="width: 100%; padding: 8px; background-color: #16213e; color: #ffffff; border: 1px solid #1e3a5f; border-radius: 5px;">
+                            <option value="dry">Dry</option>
+                            <option value="wet">Wet</option>
+                            <option value="transition">Transition</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: center; gap: 20px; margin: 25px 0;">
+                <button onclick="loadSampleData()" style="background: linear-gradient(90deg, #2ec4b6 0%, #1a9f8a 100%); color: #ffffff; padding: 15px 40px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(46, 196, 182, 0.3);">
+                    📥 Load Sample Data
+                </button>
+                <button onclick="updatePrediction()" style="background: linear-gradient(90deg, #b71c1c 0%, #8d2a2a 100%); color: #ffffff; padding: 15px 40px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 15px rgba(183, 28, 28, 0.3);">
+                    🔥 Predict Fire Risk
+                </button>
+            </div>
+
+            <div id="predictionResult" style="display: none;">
+                <div class="chart-row">
+                    <div class="chart-container" style="text-align: center;">
+                        <h3>🔥 Fire Risk Level</h3>
+                        <div id="riskGauge" style="padding: 30px; background-color: #16213e; border-radius: 15px; border: 3px solid #2ec4b6; margin: 20px 0;">
+                            <div id="riskLevel" style="font-size: 48px; color: #2ec4b6; font-weight: bold; margin-bottom: 10px;">LOW</div>
+                            <div id="riskScore" style="font-size: 36px; color: #ffffff; font-weight: bold;">25%</div>
+                            <div style="font-size: 14px; color: #88ccff; margin-top: 10px;">Risk Score</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <h3>💡 Recommendation</h3>
+                        <div id="recommendationBox" style="background-color: #16213e; border-left: 5px solid #2ec4b6; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                            <p id="recommendationText" style="color: #ffffff; margin: 0; font-size: 16px;">🟢 LOW RISK: Continue normal monitoring, maintain preventive measures, stay updated on weather changes.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-row">
+                    <div class="chart-container">
+                        <h3>📊 Risk Factor Breakdown</h3>
+                        <canvas id="factorChart" style="max-height: 400px;"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>🥧 Risk Distribution</h3>
+                        <canvas id="pieChart" style="max-height: 400px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Footer -->
         <div class="footer">
             © 2024 ForestGuard AI. All rights reserved. | Powered by AI & Satellite Imagery
@@ -928,6 +1028,205 @@
             if (pageId === 'risk-map') {
                 setTimeout(initRiskMap, 100);
             }
+        }
+
+        // Load Sample Data Function
+        function loadSampleData() {
+            // Generate random sample data with wider ranges for better variety
+            // This will produce all risk levels: LOW, MEDIUM, HIGH, CRITICAL
+            document.getElementById('temperature').value = Math.floor(Math.random() * (45 - 10 + 1)) + 10;
+            document.getElementById('humidity').value = Math.floor(Math.random() * (95 - 10 + 1)) + 10;
+            document.getElementById('windSpeed').value = Math.floor(Math.random() * (80 - 0 + 1)) + 0;
+            document.getElementById('precipitation').value = Math.floor(Math.random() * (50 - 0 + 1)) + 0;
+            document.getElementById('vegetation').value = (Math.random() * (0.9 - 0.1) + 0.1).toFixed(2);
+            document.getElementById('forestCover').value = Math.floor(Math.random() * (95 - 20 + 1)) + 20;
+            document.getElementById('daysSinceRain').value = Math.floor(Math.random() * (60 - 0 + 1)) + 0;
+            const seasons = ['dry', 'wet', 'transition'];
+            document.getElementById('season').value = seasons[Math.floor(Math.random() * seasons.length)];
+        }
+
+        // Fire Risk Prediction Function
+        function updatePrediction() {
+            // Calculate risk score
+            const temperature = parseInt(document.getElementById('temperature').value);
+            const humidity = parseInt(document.getElementById('humidity').value);
+            const windSpeed = parseInt(document.getElementById('windSpeed').value);
+            const precipitation = parseInt(document.getElementById('precipitation').value);
+            const vegetation = parseFloat(document.getElementById('vegetation').value);
+            const forestCover = parseInt(document.getElementById('forestCover').value);
+            const daysSinceRain = parseInt(document.getElementById('daysSinceRain').value);
+            const season = document.getElementById('season').value;
+
+            let riskScore = 0;
+
+            // Temperature factor (higher temp = higher risk) - max 15 points
+            if (temperature > 40) riskScore += 15;
+            else if (temperature > 35) riskScore += 12;
+            else if (temperature > 30) riskScore += 9;
+            else if (temperature > 25) riskScore += 6;
+            else if (temperature > 20) riskScore += 3;
+            else riskScore += 0;
+
+            // Humidity factor (lower humidity = higher risk) - max 15 points
+            if (humidity < 20) riskScore += 15;
+            else if (humidity < 30) riskScore += 12;
+            else if (humidity < 40) riskScore += 9;
+            else if (humidity < 50) riskScore += 6;
+            else if (humidity < 60) riskScore += 3;
+            else riskScore += 0;
+
+            // Wind speed factor (higher wind = higher risk) - max 12 points
+            if (windSpeed > 60) riskScore += 12;
+            else if (windSpeed > 45) riskScore += 9;
+            else if (windSpeed > 30) riskScore += 6;
+            else if (windSpeed > 15) riskScore += 3;
+            else riskScore += 0;
+
+            // Precipitation factor (less rain = higher risk) - max 12 points
+            if (precipitation === 0) riskScore += 12;
+            else if (precipitation < 5) riskScore += 9;
+            else if (precipitation < 10) riskScore += 6;
+            else if (precipitation < 20) riskScore += 3;
+            else riskScore += 0;
+
+            // Vegetation index factor (dry vegetation = higher risk) - max 12 points
+            if (vegetation < 0.2) riskScore += 12;
+            else if (vegetation < 0.3) riskScore += 9;
+            else if (vegetation < 0.4) riskScore += 6;
+            else if (vegetation < 0.5) riskScore += 3;
+            else riskScore += 0;
+
+            // Days since rain factor (longer drought = higher risk) - max 12 points
+            if (daysSinceRain > 45) riskScore += 12;
+            else if (daysSinceRain > 30) riskScore += 9;
+            else if (daysSinceRain > 15) riskScore += 6;
+            else if (daysSinceRain > 7) riskScore += 3;
+            else riskScore += 0;
+
+            // Season factor - max 10 points
+            if (season === 'dry') riskScore += 10;
+            else if (season === 'transition') riskScore += 5;
+            else riskScore += 0;
+
+            // Forest cover factor (less cover = higher risk) - max 12 points
+            if (forestCover < 30) riskScore += 12;
+            else if (forestCover < 50) riskScore += 9;
+            else if (forestCover < 70) riskScore += 6;
+            else if (forestCover < 85) riskScore += 3;
+            else riskScore += 0;
+
+            // Normalize to 0-100 (max possible is 100 points)
+            riskScore = Math.min(100, riskScore);
+
+            // Determine risk level
+            let riskLevel, riskColor, recommendation;
+            if (riskScore >= 75) {
+                riskLevel = 'CRITICAL';
+                riskColor = '#c1121f';
+                recommendation = '⚠️ IMMEDIATE ACTION REQUIRED: Implement fire prevention measures, deploy monitoring teams, prepare emergency response.';
+            } else if (riskScore >= 50) {
+                riskLevel = 'HIGH';
+                riskColor = '#e63946';
+                recommendation = '🔴 HIGH ALERT: Increase monitoring frequency, clear vegetation around critical areas, prepare fire suppression equipment.';
+            } else if (riskScore >= 25) {
+                riskLevel = 'MEDIUM';
+                riskColor = '#ffd166';
+                recommendation = '🟡 MODERATE RISK: Regular monitoring recommended, maintain fire breaks, ensure emergency equipment is ready.';
+            } else {
+                riskLevel = 'LOW';
+                riskColor = '#2ec4b6';
+                recommendation = '🟢 LOW RISK: Continue normal monitoring, maintain preventive measures, stay updated on weather changes.';
+            }
+
+            // Update display
+            document.getElementById('predictionResult').style.display = 'block';
+            document.getElementById('riskLevel').textContent = riskLevel;
+            document.getElementById('riskLevel').style.color = riskColor;
+            document.getElementById('riskScore').textContent = riskScore + '%';
+            document.getElementById('riskGauge').style.borderColor = riskColor;
+            document.getElementById('recommendationBox').style.borderLeftColor = riskColor;
+            document.getElementById('recommendationText').textContent = recommendation;
+
+            // Update factor chart
+            const factors = [
+                'Temperature: ' + temperature + '°C',
+                'Humidity: ' + humidity + '%',
+                'Wind: ' + windSpeed + ' km/h',
+                'Vegetation: ' + vegetation.toFixed(2),
+                'Days: ' + daysSinceRain
+            ];
+            const contributions = [
+                (temperature / 50) * 100,
+                ((100 - humidity) / 100) * 100,
+                (windSpeed / 100) * 100,
+                (1 - vegetation) * 100,
+                (daysSinceRain / 60) * 100
+            ];
+
+            // Themed color palette for each factor
+            const factorColors = [
+                '#e63946',      // Red - Temperature (high heat danger)
+                '#457b9d',      // Blue - Humidity (moisture related)
+                '#f4a261',      // Orange - Wind Speed (wind danger)
+                '#2a9d8f',      // Teal - Vegetation Index (vegetation health)
+                '#9b5de5'       // Purple - Days Since Rain (drought indicator)
+            ];
+
+            const factorCtx = document.getElementById('factorChart');
+            if (window.factorChartInstance) {
+                window.factorChartInstance.destroy();
+            }
+
+            window.factorChartInstance = new Chart(factorCtx, {
+                type: 'bar',
+                data: {
+                    labels: factors,
+                    datasets: [{
+                        label: 'Risk Contribution (%)',
+                        data: contributions,
+                        backgroundColor: factorColors,
+                        borderColor: factorColors,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, grid: { color: '#1e3a5f' }, title: { display: true, text: 'Risk Contribution (%)', color: '#88ccff' } },
+                        x: { grid: { color: '#1e3a5f' } }
+                    }
+                }
+            });
+
+            // Update pie chart
+            const pieCtx = document.getElementById('pieChart');
+            if (window.pieChartInstance) {
+                window.pieChartInstance.destroy();
+            }
+
+            window.pieChartInstance = new Chart(pieCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: factors,
+                    datasets: [{
+                        data: contributions,
+                        backgroundColor: factorColors,
+                        borderColor: factorColors,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: { color: '#ffffff', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
         }
 
         // Chart.js default configuration

@@ -175,6 +175,41 @@ NASA_FIRMS_MAP_KEY=your_map_key_here
 
 See `.env.example` for template.
 
+### NASA FIRMS API Integration
+
+The dashboard now supports real-time fire data from NASA FIRMS (Fire Information for Resource Management System):
+
+- **Data Source**: VIIRS NOAA-20 satellite (most recent and accurate)
+- **Coverage**: Global fire detections worldwide
+- **Real-time Data**: Active fire locations, intensity, and confidence levels
+- **Historical Data**: Up to 7 days of recent fire activity
+- **API Token**: Securely stored in `.env` file (never committed to git)
+
+### Historical Data Integration
+
+The dashboard also supports loading historical fire data from CSV files:
+
+- **Data File**: `fire_archive_J1V-C2_861643.csv` (1.5GB, VIIRS satellite data for 2025)
+- **Format**: NASA FIRMS standard CSV format
+- **Columns**: latitude, longitude, brightness, acq_date, acq_time, satellite, instrument, confidence, frp, daynight, type
+- **Features**: Historical trend analysis, long-term fire patterns, offline capability
+- **Performance**: Uses chunked reading for efficient large file handling
+
+**Data Source Options:**
+- **Real-time API**: Latest fire detections (last 7 days)
+- **Historical CSV**: Past fire data from downloaded files
+- **Mock Data**: Demo data for testing
+
+### AI Fire Risk Predictor
+
+The dashboard includes an AI-powered fire risk prediction system:
+
+- **Input Parameters**: Temperature, humidity, wind speed, precipitation, vegetation index, forest cover, days since rain, season
+- **Prediction Algorithm**: Rule-based system analyzing environmental factors
+- **Risk Levels**: Low (0-25%), Medium (25-50%), High (50-75%), Critical (75-100%)
+- **Output**: Risk score, risk level, visual gauge, factor breakdown, actionable recommendations
+- **Interactive**: Real-time updates as you adjust parameters
+
 ---
 
 ## Project Status
@@ -190,6 +225,11 @@ See `.env.example` for template.
 - [x] Create statistics cards
 - [x] Add AI insights panel
 - [x] Apply dark theme styling
+- [x] **NASA FIRMS API integration** - Real-time fire data from satellites
+- [x] **Secure API key management** - Using .env file
+- [x] **Real vs Mock data toggle** - Users can switch between real and demo data
+- [x] **Historical CSV data integration** - Load and analyze past fire data
+- [x] **AI Fire Risk Predictor** - Rule-based prediction system with environmental inputs
 - [ ] Testing and validation
 
 ---
